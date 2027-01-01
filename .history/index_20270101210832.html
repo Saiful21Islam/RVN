@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Voice News - ফ্রেম জেনারেটর</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: #070e1c;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .page-shell {
+      width: 100%;
+      max-width: 1180px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .container {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
+      gap: clamp(16px, 2.5vw, 24px);
+      align-items: start;
+    }
+    .panel {
+      background: #101d36;
+      border: 1px solid #294270;
+      border-radius: 16px;
+      padding: clamp(16px, 2.5vw, 22px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-header { order: 0; }
+    .panel h1 {
+      font-size: clamp(18px, 2.2vw, 21px);
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 4px;
+    }
+    .panel p.sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .info-group { order: 1; }
+    .photo-group { order: 2; }
+    .slider-group {
+      order: 3;
+      background: #070e1c;
+      border: 1px solid #294270;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .download-wrap { order: 4; margin-top: 4px; }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #f1f5f9;
+    }
+    .field input[type="text"],
+    .field input[type="file"] {
+      width: 100%;
+      background: #070e1c;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input[type="text"]:focus { border-color: #fbbf24; }
+    .slider-row { margin-bottom: 10px; }
+    .slider-row:last-of-type { margin-bottom: 0; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-download {
+      background: linear-gradient(135deg, #fde047, #d97706);
+      color: #070e1c;
+    }
+    .btn-reset {
+      background: #294270;
+      color: #f8fafc;
+      font-size: 13px;
+      padding: 8px 12px;
+      margin-top: 8px;
+    }
+    .preview-wrap {
+      background: #101d36;
+      border: 1px solid #294270;
+      border-radius: 16px;
+      padding: clamp(12px, 2vw, 18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+    .hint {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .site-footer {
+      width: 100%;
+      background: #101d36;
+      border: 1px solid #294270;
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .container { display: flex; flex-direction: column; }
+      .panel { display: contents; }
+      .panel-header {
+        order: 1;
+        background: #101d36;
+        border: 1px solid #294270;
+        border-radius: 16px 16px 0 0;
+        padding: 16px 16px 6px;
+      }
+      .info-group {
+        order: 2;
+        background: #101d36;
+        border-left: 1px solid #294270;
+        border-right: 1px solid #294270;
+        padding: 6px 16px 10px;
+      }
+      .preview-wrap {
+        order: 3;
+        border-radius: 0 0 16px 16px;
+        border-top: none;
+      }
+      .photo-group {
+        order: 4;
+        background: #101d36;
+        border: 1px solid #294270;
+        border-radius: 16px 16px 0 0;
+        padding: 16px 16px 4px;
+      }
+      .slider-group {
+        order: 5;
+        margin: 0 16px 12px;
+      }
+      .download-wrap {
+        order: 6;
+        background: #101d36;
+        border: 1px solid #294270;
+        border-top: none;
+        border-radius: 0 0 16px 16px;
+        padding: 8px 16px 16px;
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="container">
+      <div class="panel">
+        <div class="panel-header">
+          <h1>Real Voice News ফ্রেম</h1>
+          <p class="sub">আপনার ফ্রেমের ওপর শুধু ছবি, নাম, পদবি ও ঠিকানা বসান।</p>
+        </div>
+
+        <div class="info-group">
+          <div class="field">
+            <label for="nameInput">নাম</label>
+            <input type="text" id="nameInput" value="ডা. তাহমিনা সুলতানা ওয়াইবুল্লাহ" />
+          </div>
+          <div class="field">
+            <label for="roleInput">পদবি</label>
+            <input type="text" id="roleInput" value="এমবিবিএস (MBBS), নবীন চিকিৎসক" />
+          </div>
+          <div class="field">
+            <label for="addrInput">প্রতিষ্ঠান বা ঠিকানা</label>
+            <input type="text" id="addrInput" value="মনসুর আলী সিকদার উচ্চ বিদ্যালয়, রাজারকুল, রামু, কক্সবাজার" />
+          </div>
+        </div>
+
+        <div class="photo-group">
+          <div class="field">
+            <label for="photoInput">ছবি আপলোড করুন</label>
+            <input type="file" id="photoInput" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <div class="slider-head"><span>জুম ইন / আউট</span><span id="zoomVal">100%</span></div>
+            <input type="range" id="zoomRange" min="0.5" max="3" step="0.02" value="1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>বাম / ডান</span><span id="xVal">0</span></div>
+            <input type="range" id="xRange" min="-300" max="300" step="1" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>উপর / নিচ</span><span id="yVal">0</span></div>
+            <input type="range" id="yRange" min="-300" max="300" step="1" value="0" />
+          </div>
+          <button type="button" class="btn btn-reset" id="resetPhotoBtn">ছবির পজিশন রিসেট</button>
+        </div>
+
+        <div class="download-wrap">
+          <button type="button" class="btn btn-download" id="downloadBtn">ডাউনলোড করুন (PNG)</button>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <canvas id="posterCanvas" width="1080" height="1440"></canvas>
+        <p class="hint">frame.jpg-এর ওপর লাইভ প্রিভিউ ও 1080×1440 PNG ডাউনলোড।</p>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      Real Voice News — Frame Overlay Generator
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('posterCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const photoInput = document.getElementById('photoInput');
+    const nameInput = document.getElementById('nameInput');
+    const roleInput = document.getElementById('roleInput');
+    const addrInput = document.getElementById('addrInput');
+    const zoomRange = document.getElementById('zoomRange');
+    const xRange = document.getElementById('xRange');
+    const yRange = document.getElementById('yRange');
+    const zoomVal = document.getElementById('zoomVal');
+    const xVal = document.getElementById('xVal');
+    const yVal = document.getElementById('yVal');
+    const resetPhotoBtn = document.getElementById('resetPhotoBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // আপনার ফ্রেম ইমেজ ও QR (প্রয়োজনে ফাইলের নাম বদলে দিন)
+    const FRAME_URL = 'frame.jpg';
+    const QR_URL = 'qr.jpg';
+
+    // আর্চ ফ্রেমের ভেতর ছবির জায়গা (1080x1440 স্কেলে)
+    const PHOTO_BOX = { x: 302, y: 248, w: 476, h: 428, archTop: 72 };
+    // নাম, পদবি, ঠিকানা কার্ডের জায়গা
+    const TEXT_BOX = { x: 540, nameY: 738, roleY: 782, addrY: 820, maxW: 690 };
+    // তারিখ ব্যাজ
+    const DATE_BOX = { x: 848, y: 120, w: 350 };
+    // QR বক্স (চাইলে SHOW_QR = false করে আপনার ফ্রেমের QR-ই রাখতে পারেন)
+    const SHOW_QR = false;
+    const QR_BOX = { x: 54, y: 1172, size: 112 };
+
+    let frameImg = null;
+    let qrImg = null;
+    let userPhoto = null;
+
+    function loadImg(url, cb) {
+      const img = new Image();
+      img.onload = () => { cb(img); drawPoster(); };
+      img.src = url;
+    }
+    loadImg(FRAME_URL, (img) => { frameImg = img; });
+    if (SHOW_QR) loadImg(QR_URL, (img) => { qrImg = img; });
+
+    function getAutoBanglaDate() {
+      const now = new Date();
+      const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      const toBn = (n) => String(n).replace(/\d/g, d => bnDigits[d]);
+      const months = [
+        'জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন',
+        'জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'
+      ];
+      const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Dhaka',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short'
+      }).formatToParts(now);
+
+      const year = Number(parts.find(p => p.type === 'year').value);
+      const month = Number(parts.find(p => p.type === 'month').value) - 1;
+      const day = Number(parts.find(p => p.type === 'day').value);
+      const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const wk = wkMap[parts.find(p => p.type === 'weekday').value];
+
+      return `${toBn(day)} ${months[month]}, ${toBn(year)}, ${days[wk]}`;
+    }
+
+    function drawArchClip({ x, y, w, h, archTop }) {
+      const cx = x + w / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - archTop);
+      ctx.quadraticCurveTo(x + w * 0.85, y - archTop * 0.65, x + w, y + archTop * 0.6);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x, y + archTop * 0.6);
+      ctx.quadraticCurveTo(x + w * 0.15, y - archTop * 0.65, cx, y - archTop);
+      ctx.closePath();
+    }
+
+    function drawPoster() {
+      const W = 1080, H = 1440;
+      ctx.clearRect(0, 0, W, H);
+
+      // ১. ইউজারের ছবি (আর্চ ফ্রেমের পেছনে/ভেতরে)
+      if (userPhoto) {
+        ctx.save();
+        drawArchClip(PHOTO_BOX);
+        ctx.clip();
+
+        const zoom = parseFloat(zoomRange.value);
+        const ox = parseFloat(xRange.value);
+        const oy = parseFloat(yRange.value);
+        const aspect = userPhoto.width / userPhoto.height;
+        let dw = PHOTO_BOX.w, dh = PHOTO_BOX.h;
+        if (aspect > PHOTO_BOX.w / PHOTO_BOX.h) dw = dh * aspect;
+        else dh = dw / aspect;
+        dw *= zoom;
+        dh *= zoom;
+
+        const cx = PHOTO_BOX.x + PHOTO_BOX.w / 2;
+        const cy = PHOTO_BOX.y + PHOTO_BOX.h / 2;
+        ctx.drawImage(userPhoto, cx - dw / 2 + ox, cy - dh / 2 + oy, dw, dh);
+        ctx.restore();
+      }
+
+      // ২. আপনার মূল ফ্রেম (লেয়ার)
+      if (frameImg) {
+        ctx.drawImage(frameImg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#0f2d5c';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 36px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('frame.jpg ফোল্ডারে রাখুন', W / 2, H / 2);
+      }
+
+      // ৩. উপরে ছবির জায়গাটা পরিষ্কার করে আবার ছবি আঁকা (যাতে ফ্রেমের ভেতর ছবি দেখা যায়)
+      if (userPhoto) {
+        ctx.save();
+        drawArchClip(PHOTO_BOX);
+        ctx.clip();
+
+        const zoom = parseFloat(zoomRange.value);
+        const ox = parseFloat(xRange.value);
+        const oy = parseFloat(yRange.value);
+        const aspect = userPhoto.width / userPhoto.height;
+        let dw = PHOTO_BOX.w, dh = PHOTO_BOX.h;
+        if (aspect > PHOTO_BOX.w / PHOTO_BOX.h) dw = dh * aspect;
+        else dh = dw / aspect;
+        dw *= zoom;
+        dh *= zoom;
+
+        const cx = PHOTO_BOX.x + PHOTO_BOX.w / 2;
+        const cy = PHOTO_BOX.y + PHOTO_BOX.h / 2;
+        ctx.drawImage(userPhoto, cx - dw / 2 + ox, cy - dh / 2 + oy, dw, dh);
+        ctx.restore();
+      }
+
+      // ৪. কার্ডের ওপর ডাইনামিক নাম, পদবি ও ঠিকানা
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#fefce8';
+      ctx.fillRect(TEXT_BOX.x - TEXT_BOX.maxW / 2, TEXT_BOX.nameY - 28, TEXT_BOX.maxW, 118);
+
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '700 44px "Hind Siliguri", sans-serif';
+      ctx.fillText(nameInput.value.trim() || 'আপনার নাম', TEXT_BOX.x, TEXT_BOX.nameY, TEXT_BOX.maxW);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 28px "Hind Siliguri", sans-serif';
+      ctx.fillText(roleInput.value.trim() || '', TEXT_BOX.x, TEXT_BOX.roleY, TEXT_BOX.maxW);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 23px "Hind Siliguri", sans-serif';
+      ctx.fillText(addrInput.value.trim() || '', TEXT_BOX.x, TEXT_BOX.addrY, TEXT_BOX.maxW);
+
+      // তারিখ আপডেট
+      ctx.fillStyle = '#fefce8';
+      ctx.fillRect(DATE_BOX.x - DATE_BOX.w / 2, DATE_BOX.y - 24, DATE_BOX.w, 48);
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '700 28px "Hind Siliguri", sans-serif';
+      ctx.fillText(getAutoBanglaDate(), DATE_BOX.x, DATE_BOX.y, DATE_BOX.w);
+
+      // ঐচ্ছিক QR ওভারলে
+      if (SHOW_QR && qrImg) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(QR_BOX.x, QR_BOX.y, QR_BOX.size, QR_BOX.size);
+        ctx.drawImage(qrImg, QR_BOX.x + 4, QR_BOX.y + 4, QR_BOX.size - 8, QR_BOX.size - 8);
+      }
+      ctx.restore();
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { userPhoto = img; drawPoster(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    [nameInput, roleInput, addrInput].forEach(el => el.addEventListener('input', drawPoster));
+    [zoomRange, xRange, yRange].forEach(el => {
+      el.addEventListener('input', () => {
+        zoomVal.textContent = `${Math.round(parseFloat(zoomRange.value) * 100)}%`;
+        xVal.textContent = xRange.value;
+        yVal.textContent = yRange.value;
+        drawPoster();
+      });
+    });
+
+    resetPhotoBtn.addEventListener('click', () => {
+      zoomRange.value = 1; xRange.value = 0; yRange.value = 0;
+      zoomVal.textContent = '100%'; xVal.textContent = '0'; yVal.textContent = '0';
+      drawPoster();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'real-voice-news-frame.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    document.fonts.ready.then(drawPoster);
+    drawPoster();
+  </script>
+</body>
+</html>

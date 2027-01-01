@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Voice News - ২য় বর্ষপূর্তি ফ্রেম</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: #070e1c;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .page-shell {
+      width: 100%;
+      max-width: 1180px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .container {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
+      gap: clamp(16px, 2.5vw, 24px);
+      align-items: start;
+    }
+    .panel {
+      background: #101d36;
+      border: 1px solid #294270;
+      border-radius: 16px;
+      padding: clamp(16px, 2.5vw, 22px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-header { order: 0; }
+    .panel h1 {
+      font-size: clamp(18px, 2.2vw, 21px);
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 4px;
+    }
+    .panel p.sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .info-group { order: 1; }
+    .photo-group { order: 2; }
+    .slider-group {
+      order: 3;
+      background: #070e1c;
+      border: 1px solid #294270;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .download-wrap { order: 4; margin-top: 4px; }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #f1f5f9;
+    }
+    .field input[type="text"],
+    .field input[type="file"] {
+      width: 100%;
+      background: #070e1c;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input[type="text"]:focus { border-color: #fbbf24; }
+    .slider-row { margin-bottom: 10px; }
+    .slider-row:last-of-type { margin-bottom: 0; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-download {
+      background: linear-gradient(135deg, #fde047, #d97706);
+      color: #070e1c;
+    }
+    .btn-reset {
+      background: #294270;
+      color: #f8fafc;
+      font-size: 13px;
+      padding: 8px 12px;
+      margin-top: 8px;
+    }
+    .preview-wrap {
+      background: #101d36;
+      border: 1px solid #294270;
+      border-radius: 16px;
+      padding: clamp(12px, 2vw, 18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    canvas {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+    .hint {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .site-footer {
+      width: 100%;
+      background: #101d36;
+      border: 1px solid #294270;
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .container { display: flex; flex-direction: column; }
+      .panel { display: contents; }
+      .panel-header {
+        order: 1;
+        background: #101d36;
+        border: 1px solid #294270;
+        border-radius: 16px 16px 0 0;
+        padding: 16px 16px 6px;
+      }
+      .info-group {
+        order: 2;
+        background: #101d36;
+        border-left: 1px solid #294270;
+        border-right: 1px solid #294270;
+        padding: 6px 16px 10px;
+      }
+      .preview-wrap {
+        order: 3;
+        border-radius: 0 0 16px 16px;
+        border-top: none;
+      }
+      .photo-group {
+        order: 4;
+        background: #101d36;
+        border: 1px solid #294270;
+        border-radius: 16px 16px 0 0;
+        padding: 16px 16px 4px;
+      }
+      .slider-group {
+        order: 5;
+        margin: 0 16px 12px;
+      }
+      .download-wrap {
+        order: 6;
+        background: #101d36;
+        border: 1px solid #294270;
+        border-top: none;
+        border-radius: 0 0 16px 16px;
+        padding: 8px 16px 16px;
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="container">
+      <div class="panel">
+        <div class="panel-header">
+          <h1>Real Voice News ফ্রেম</h1>
+          <p class="sub">২য় বর্ষপূর্তি শুভেচ্ছা ফ্রেম — নাম, পদবি, ঠিকানা ও ছবি আপলোড করুন।</p>
+        </div>
+
+        <div class="info-group">
+          <div class="field">
+            <label for="nameInput">নাম</label>
+            <input type="text" id="nameInput" value="ডা. তাহমিনা সুলতানা ওয়াইবুল্লাহ" />
+          </div>
+          <div class="field">
+            <label for="roleInput">পদবি</label>
+            <input type="text" id="roleInput" value="এমবিবিএস (MBBS), নবীন চিকিৎসক" />
+          </div>
+          <div class="field">
+            <label for="addrInput">প্রতিষ্ঠান বা ঠিকানা</label>
+            <input type="text" id="addrInput" value="মনসুর আলী সিকদার উচ্চ বিদ্যালয়, রাজারকুল, রামু, কক্সবাজার" />
+          </div>
+        </div>
+
+        <div class="photo-group">
+          <div class="field">
+            <label for="photoInput">ছবি আপলোড করুন</label>
+            <input type="file" id="photoInput" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <div class="slider-head"><span>জুম ইন / আউট</span><span id="zoomVal">100%</span></div>
+            <input type="range" id="zoomRange" min="0.5" max="3" step="0.02" value="1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>বাম / ডান</span><span id="xVal">0</span></div>
+            <input type="range" id="xRange" min="-300" max="300" step="1" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>উপর / নিচ</span><span id="yVal">0</span></div>
+            <input type="range" id="yRange" min="-300" max="300" step="1" value="0" />
+          </div>
+          <button type="button" class="btn btn-reset" id="resetPhotoBtn">ছবির পজিশন রিসেট</button>
+        </div>
+
+        <div class="download-wrap">
+          <button type="button" class="btn btn-download" id="downloadBtn">ডাউনলোড করুন (PNG)</button>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <canvas id="posterCanvas" width="1080" height="1440"></canvas>
+        <p class="hint">1080×1440 হাই-কোয়ালিটি PNG হিসেবে ডাউনলোড হবে।</p>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      Real Voice News — ২য় বর্ষপূর্তি ফ্রেম জেনারেটর
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('posterCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const photoInput = document.getElementById('photoInput');
+    const nameInput = document.getElementById('nameInput');
+    const roleInput = document.getElementById('roleInput');
+    const addrInput = document.getElementById('addrInput');
+    const zoomRange = document.getElementById('zoomRange');
+    const xRange = document.getElementById('xRange');
+    const yRange = document.getElementById('yRange');
+    const zoomVal = document.getElementById('zoomVal');
+    const xVal = document.getElementById('xVal');
+    const yVal = document.getElementById('yVal');
+    const resetPhotoBtn = document.getElementById('resetPhotoBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // নির্ধারিত ব্যাকএন্ড অ্যাসেট পাথ
+    const LOGO_URL = './LOGO.jpeg';
+    const QR_URL = './QR.jpeg';
+
+    let userPhoto = null;
+    let logoImg = null;
+    let qrImg = null;
+
+    function loadAsset(url, setter) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { setter(img); drawPoster(); };
+      img.src = url;
+    }
+    loadAsset(LOGO_URL, (img) => { logoImg = img; });
+    loadAsset(QR_URL, (img) => { qrImg = img; });
+
+    function getAutoBanglaDate() {
+      const now = new Date();
+      const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      const toBn = (n) => String(n).replace(/\d/g, d => bnDigits[d]);
+      const months = [
+        'জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন',
+        'জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'
+      ];
+      const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Dhaka',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short'
+      }).formatToParts(now);
+
+      const year = Number(parts.find(p => p.type === 'year').value);
+      const month = Number(parts.find(p => p.type === 'month').value) - 1;
+      const day = Number(parts.find(p => p.type === 'day').value);
+      const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const wk = wkMap[parts.find(p => p.type === 'weekday').value];
+
+      return `${toBn(day)} ${months[month]}, ${toBn(year)}, ${days[wk]}`;
+    }
+
+    function makeGoldGradient(x0, y0, x1, y1) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, '#854d0e');
+      g.addColorStop(0.22, '#fef08a');
+      g.addColorStop(0.5, '#eab308');
+      g.addColorStop(0.78, '#fef9c3');
+      g.addColorStop(1, '#713f12');
+      return g;
+    }
+
+    function drawLogoCircle(cx, cy, r) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = Math.max(4, r * 0.1);
+      ctx.strokeStyle = makeGoldGradient(cx - r, cy - r, cx + r, cy + r);
+      ctx.stroke();
+
+      if (logoImg) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.89, 0, Math.PI * 2);
+        ctx.clip();
+        const aspect = logoImg.width / logoImg.height;
+        let dw = r * 1.78, dh = r * 1.78;
+        if (aspect > 1) dw = dh * aspect;
+        else dh = dw / aspect;
+        ctx.drawImage(logoImg, cx - dw / 2, cy - dh / 2, dw, dh);
+      } else {
+        ctx.fillStyle = '#071c3b';
+        ctx.font = `700 ${Math.round(r * 0.42)}px "Hind Siliguri", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('RVN', cx, cy);
+      }
+      ctx.restore();
+    }
+
+    function drawArchPath(cx, topY, w, h) {
+      const half = w / 2;
+      const shoulderY = topY + h * 0.23;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.quadraticCurveTo(cx + half * 0.36, topY + h * 0.02, cx + half, shoulderY);
+      ctx.lineTo(cx + half, topY + h);
+      ctx.lineTo(cx - half, topY + h);
+      ctx.lineTo(cx - half, shoulderY);
+      ctx.quadraticCurveTo(cx - half * 0.36, topY + h * 0.02, cx, topY);
+      ctx.closePath();
+    }
+
+    function drawSparkle(x, y, size, color = '#fde047') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        ctx.lineTo(0, -size);
+        ctx.quadraticCurveTo(0, 0, size, 0);
+        ctx.rotate(Math.PI / 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRibbonCurl(x, y, scale, flip = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(flip * scale, scale);
+      ctx.strokeStyle = makeGoldGradient(-40, -60, 40, 60);
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, -55);
+      ctx.bezierCurveTo(38, -32, -32, -4, 24, 22);
+      ctx.bezierCurveTo(45, 34, 15, 58, -8, 62);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLikeIcon(x, y, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.translate(x, y);
+      ctx.fillRect(0, 6, 5, 13);
+      ctx.beginPath();
+      ctx.moveTo(7, 7); ctx.lineTo(12, 0); ctx.lineTo(15, 0); ctx.lineTo(14, 6);
+      ctx.lineTo(20, 6); ctx.lineTo(18, 19); ctx.lineTo(7, 19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCommentIcon(x, y, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.roundRect(0, 1, 20, 14, 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(5, 15); ctx.lineTo(3, 20); ctx.lineTo(10, 15);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawShareIcon(x, y, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(15, 3); ctx.lineTo(4, 10); ctx.lineTo(15, 17);
+      ctx.stroke();
+      [[15, 3], [4, 10], [15, 17]].forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawPoster() {
+      const W = 1080, H = 1440;
+      ctx.clearRect(0, 0, W, H);
+
+      // বেস ব্যাকগ্রাউন্ড
+      const baseBg = ctx.createLinearGradient(0, 460, 0, H);
+      baseBg.addColorStop(0, '#e2e8f0');
+      baseBg.addColorStop(0.25, '#ffffff');
+      baseBg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = baseBg;
+      ctx.fillRect(0, 0, W, H);
+
+      // ডার্ক নেভি ক্যানোপি
+      const topGrad = ctx.createRadialGradient(W / 2, 130, 80, W / 2, 260, 820);
+      topGrad.addColorStop(0, '#133b77');
+      topGrad.addColorStop(1, '#041226');
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 420);
+      ctx.quadraticCurveTo(540, 610, 0, 420);
+      ctx.closePath();
+      ctx.fill();
+
+      // গোল্ডেন ও নেভি লেয়ারড রিবন
+      ctx.fillStyle = makeGoldGradient(0, 380, W, 520);
+      ctx.beginPath();
+      ctx.moveTo(0, 420); ctx.quadraticCurveTo(540, 610, W, 420);
+      ctx.lineTo(W, 505); ctx.quadraticCurveTo(540, 695, 0, 505);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#09234a';
+      ctx.beginPath();
+      ctx.moveTo(0, 330); ctx.quadraticCurveTo(260, 420, 420, 480);
+      ctx.lineTo(420, 520); ctx.quadraticCurveTo(250, 465, 0, 385);
+      ctx.closePath();
+      ctx.fill();
+
+      // হেডার ব্র্যান্ডিং
+      drawLogoCircle(104, 118, 66);
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 34px "Playfair Display", serif';
+      ctx.fillText('REAL VOICE', 190, 96);
+      ctx.fillStyle = makeGoldGradient(188, 115, 380, 165);
+      ctx.font = '900 58px "Playfair Display", serif';
+      ctx.fillText('NEWS', 188, 148);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 18px "Hind Siliguri", sans-serif';
+      ctx.fillText('Committed to Revealing The Truth', 190, 180);
+      ctx.restore();
+
+      // তারিখ ব্যাজ
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(625, 86); ctx.lineTo(W, 86); ctx.lineTo(W, 148);
+      ctx.lineTo(625, 148); ctx.lineTo(652, 117);
+      ctx.closePath();
+      ctx.fillStyle = '#fefce8';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = makeGoldGradient(625, 86, W, 148);
+      ctx.stroke();
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '700 30px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(getAutoBanglaDate(), 858, 118);
+      ctx.restore();
+
+      // ডেকোরেটিভ রিবন ও স্পার্কেল
+      drawRibbonCurl(865, 290, 1.15, 1);
+      drawRibbonCurl(220, 1020, 1.05, -1);
+      drawRibbonCurl(880, 1070, 1.0, 1);
+      drawSparkle(265, 255, 24, '#fef08a');
+      drawSparkle(800, 240, 18, '#fde047');
+      drawSparkle(195, 395, 16, '#ffffff');
+      drawSparkle(870, 385, 16, '#fde047');
+      drawSparkle(280, 1065, 16, '#eab308');
+      drawSparkle(810, 995, 22, '#eab308');
+
+      // সাইড গোল্ডেন রিবন ট্যাগ
+      ctx.fillStyle = makeGoldGradient(180, 440, 900, 560);
+      ctx.beginPath();
+      ctx.moveTo(185, 445); ctx.lineTo(295, 445); ctx.lineTo(295, 555);
+      ctx.lineTo(185, 555); ctx.lineTo(212, 500);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(895, 445); ctx.lineTo(785, 445); ctx.lineTo(785, 555);
+      ctx.lineTo(895, 555); ctx.lineTo(868, 500);
+      ctx.closePath();
+      ctx.fill();
+
+      // আর্চ ফ্রেম
+      const archCX = W / 2, archTopY = 198, archW = 540, archH = 445;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.4)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      drawArchPath(archCX, archTopY, archW, archH);
+      ctx.fillStyle = '#071c3b';
+      ctx.fill();
+      ctx.restore();
+
+      drawArchPath(archCX, archTopY + 10, archW - 20, archH - 16);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = makeGoldGradient(archCX - archW / 2, archTopY, archCX + archW / 2, archTopY + archH);
+      ctx.stroke();
+
+      ctx.save();
+      drawArchPath(archCX, archTopY + 28, archW - 56, archH - 38);
+      ctx.clip();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(archCX - archW / 2, archTopY, archW, archH);
+
+      if (userPhoto) {
+        const zoom = parseFloat(zoomRange.value);
+        const ox = parseFloat(xRange.value);
+        const oy = parseFloat(yRange.value);
+        const boxW = archW - 56, boxH = archH - 38;
+        const aspect = userPhoto.width / userPhoto.height;
+        let dw = boxW, dh = boxH;
+        if (aspect > boxW / boxH) dw = dh * aspect;
+        else dh = dw / aspect;
+        dw *= zoom;
+        dh *= zoom;
+        ctx.drawImage(userPhoto, archCX - dw / 2 + ox, archTopY + 28 + boxH / 2 - dh / 2 + oy, dw, dh);
+      } else {
+        ctx.fillStyle = '#071c3b';
+        ctx.font = '700 32px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ছবি আপলোড করুন', archCX, archTopY + archH / 2);
+      }
+      ctx.restore();
+
+      // নাম, পদবি ও ঠিকানা কার্ড
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#fefce8';
+      ctx.strokeStyle = makeGoldGradient(175, 622, 905, 772);
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(175, 622, 730, 150, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '700 46px "Hind Siliguri", sans-serif';
+      ctx.fillText(nameInput.value.trim() || 'আপনার নাম', W / 2, 676);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 28px "Hind Siliguri", sans-serif';
+      ctx.fillText(roleInput.value.trim() || '', W / 2, 718);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 24px "Hind Siliguri", sans-serif';
+      ctx.fillText(addrInput.value.trim() || '', W / 2, 754);
+      ctx.restore();
+
+      // বাঁকা রিবন ব্যানার
+      ctx.save();
+      ctx.fillStyle = '#071c3b';
+      ctx.strokeStyle = makeGoldGradient(235, 780, 845, 875);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(235, 815); ctx.quadraticCurveTo(540, 770, 845, 815);
+      ctx.lineTo(815, 875); ctx.quadraticCurveTo(540, 830, 265, 875);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 34px "Hind Siliguri", sans-serif';
+      ctx.fillText('হাঁটি হাঁটি পা পা করে দুই বছর', W / 2, 834);
+      ctx.restore();
+
+      // "২য় বর্ষপূর্তি" গোল্ডেন থ্রিডি টাইটেল
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '900 116px "Hind Siliguri", sans-serif';
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = '#713f12';
+      ctx.strokeText('২য় বর্ষপূর্তি', W / 2, 995);
+      ctx.fillStyle = makeGoldGradient(0, 910, 0, 1030);
+      ctx.fillText('২য় বর্ষপূর্তি', W / 2, 995);
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = '700 56px "Hind Siliguri", sans-serif';
+      ctx.fillText('শুভেচ্ছা ও অভিনন্দন', W / 2, 1082);
+
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '600 40px "Hind Siliguri", sans-serif';
+      ctx.fillText('সত্য প্রকাশে প্রতিশ্রুতিবদ্ধ', W / 2, 1138);
+      ctx.restore();
+
+      // QR কোড + ব্র্যান্ডিং
+      ctx.save();
+      ctx.fillStyle = makeGoldGradient(38, 1162, 172, 1340);
+      ctx.beginPath();
+      ctx.roundRect(38, 1162, 134, 178, 14);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(46, 1170, 118, 118);
+      if (qrImg) {
+        ctx.drawImage(qrImg, 50, 1174, 110, 110);
+      } else {
+        ctx.fillStyle = '#071c3b';
+        ctx.font = '700 22px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('QR', 105, 1235);
+      }
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '700 24px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('স্ক্যান করুন', 105, 1322);
+
+      drawLogoCircle(245, 1230, 56);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#071c3b';
+      ctx.font = '700 56px "Hind Siliguri", sans-serif';
+      ctx.fillText('রিয়েল ভয়েস নিউজ', 322, 1222);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 28px "Hind Siliguri", sans-serif';
+      ctx.fillText('ডকুমেন্টারি, পডকাস্ট, নিউজ প্রিন্ট ও টিভি ব্রডকাস্ট', 324, 1266);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '600 27px "Hind Siliguri", sans-serif';
+      ctx.fillText('রিয়েল ভয়েস নিউজ-এর ২য় বর্ষপূর্তিতে জানাই আন্তরিক শুভেচ্ছা ও শুভকামনা।', 194, 1328);
+      ctx.restore();
+
+      // ফুটার বার
+      ctx.save();
+      ctx.fillStyle = '#071c3b';
+      ctx.fillRect(0, 1378, W, 62);
+
+      ctx.fillStyle = makeGoldGradient(0, 1378, 665, 1440);
+      ctx.beginPath();
+      ctx.moveTo(0, 1378); ctx.lineTo(665, 1378); ctx.lineTo(628, 1440); ctx.lineTo(0, 1440);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, 1384); ctx.lineTo(652, 1384); ctx.lineTo(618, 1440); ctx.lineTo(0, 1440);
+      ctx.closePath();
+      ctx.fill();
+
+      drawLikeIcon(48, 1398, '#071c3b');
+      ctx.fillStyle = '#071c3b';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 24px "Hind Siliguri", sans-serif';
+      ctx.fillText('LIKE', 80, 1409);
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('|', 152, 1408);
+
+      drawCommentIcon(178, 1398, '#071c3b');
+      ctx.fillStyle = '#071c3b';
+      ctx.fillText('COMMENT', 210, 1409);
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('|', 350, 1408);
+
+      drawShareIcon(376, 1398, '#071c3b');
+      ctx.fillStyle = '#071c3b';
+      ctx.fillText('SHARE', 406, 1409);
+
+      ctx.fillStyle = '#1877f2';
+      ctx.beginPath();
+      ctx.arc(715, 1409, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 24px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('f', 715, 1411);
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 28px "Hind Siliguri", sans-serif';
+      ctx.fillText('Real Voicenews', 748, 1410);
+      ctx.restore();
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { userPhoto = img; drawPoster(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    [nameInput, roleInput, addrInput].forEach(el => el.addEventListener('input', drawPoster));
+    [zoomRange, xRange, yRange].forEach(el => {
+      el.addEventListener('input', () => {
+        zoomVal.textContent = `${Math.round(parseFloat(zoomRange.value) * 100)}%`;
+        xVal.textContent = xRange.value;
+        yVal.textContent = yRange.value;
+        drawPoster();
+      });
+    });
+
+    resetPhotoBtn.addEventListener('click', () => {
+      zoomRange.value = 1; xRange.value = 0; yRange.value = 0;
+      zoomVal.textContent = '100%'; xVal.textContent = '0'; yVal.textContent = '0';
+      drawPoster();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'real-voice-news-2nd-anniversary.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    document.fonts.ready.then(drawPoster);
+    drawPoster();
+  </script>
+</body>
+</html>

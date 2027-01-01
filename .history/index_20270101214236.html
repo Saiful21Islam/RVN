@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>রিয়েল ভয়েস নিউজ | ২য় বর্ষপূর্তি ফ্রেম</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f8;color:#071c3b;font-family:'Hind Siliguri',sans-serif}
+header{background:#071c3b;color:#fff;text-align:center;padding:12px;border-bottom:4px solid #f59e0b}
+h1{margin:0;font-size:20px}
+main{max-width:1080px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"up" "view" "ctl" "info" "dl"}
+.box{background:#fff;border-radius:12px;padding:14px;border:1px solid #d8e0ec;box-shadow:0 4px 14px #071c3b0d}
+#up{grid-area:up}#view{grid-area:view}#ctl{grid-area:ctl}#info{grid-area:info}#dl{grid-area:dl}
+label{display:block;font-weight:600;margin:8px 0 4px}
+label:first-child{margin-top:0}
+input[type=text]{width:100%;padding:10px 12px;font:inherit;border:1px solid #b9c5d8;border-radius:8px}
+input[type=file]{width:100%;padding:8px;border:1px dashed #d97706;border-radius:9px;background:#fffbeb;accent-color:#f59e0b}
+.ctl-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:6px;color:#071c3b}
+.slider-row{margin-bottom:12px}
+.slider-row:last-of-type{margin-bottom:10px}
+.slider-top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
+.slider-top span:last-child{color:#b45309;font-weight:700}
+input[type=range]{width:100%;height:26px;accent-color:#f59e0b;cursor:pointer}
+canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 8px 24px #071c3b33}
+button{font:700 17px 'Hind Siliguri',sans-serif;border:0;border-radius:9px;padding:11px;width:100%;cursor:pointer;background:#071c3b;color:#fff}
+#reset{background:#e2e8f0;color:#071c3b;font-size:15px;padding:9px}
+#dl button{background:#f59e0b;color:#071c3b}
+button:focus-visible,input:focus-visible{outline:3px solid #fb923c;outline-offset:2px}
+#msg{margin:8px 0 0;color:#b42318}
+@media(min-width:820px){
+main{grid-template-columns:390px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"up view" "ctl view" "info view" "dl view";align-items:start}
+}
+footer{text-align:center;padding:16px;background:#071c3b;color:#fff;font-weight:600}
+footer a{color:#fbbf24;text-decoration:none}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header><h1>২য় বর্ষপূর্তি ফ্রেম জেনারেটর</h1></header>
+<main>
+  <section class="box" id="up">
+    <label for="photo">ছবি আপলোড করুন</label><input type="file" id="photo" accept="image/*">
+  </section>
+  <section id="view"><canvas id="cv" width="1080" height="1440" aria-label="ফ্রেম প্রিভিউ"></canvas></section>
+  <section class="box" id="ctl">
+    <div class="ctl-head"><span>ছবি অ্যাডজাস্ট (জুম ইন/আউট ও পজিশন)</span></div>
+    <div class="slider-row">
+      <div class="slider-top"><label for="zoom" style="margin:0">জুম ইন / আউট</label><span id="zoomVal">100%</span></div>
+      <input type="range" id="zoom" min="0.4" max="3" step="0.01" value="1">
+    </div>
+    <div class="slider-row">
+      <div class="slider-top"><label for="px" style="margin:0">ডানে–বামে সরান</label><span id="pxVal">0</span></div>
+      <input type="range" id="px" min="-250" max="250" value="0">
+    </div>
+    <div class="slider-row">
+      <div class="slider-top"><label for="py" style="margin:0">উপরে–নিচে সরান</label><span id="pyVal">0</span></div>
+      <input type="range" id="py" min="-250" max="250" value="0">
+    </div>
+    <button type="button" id="reset">রিসেট</button>
+  </section>
+  <section class="box" id="info">
+    <label for="name">নাম</label><input type="text" id="name" value="Saiful Islam">
+    <label for="role">পদবি</label><input type="text" id="role" value="CEO">
+    <label for="addr">ঠিকানা / প্রতিষ্ঠান</label><input type="text" id="addr" value="">
+  </section>
+  <section class="box" id="dl">
+    <button type="button" id="save">PNG ডাউনলোড করুন (1080×1440)</button>
+    <p id="msg" role="status"></p>
+  </section>
+</main>
+<footer><a href="https://facebook.com/softnovaxltd" target="_blank" rel="noopener noreferrer">Development by SoftNovax Limited</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),c=cv.getContext('2d');
+const NAVY='#071c3b',ORANGE='#f59e0b',ORANGE2='#fb923c',WHITE='#ffffff',GOLD='#d9ae52';
+let photo=null,logo=null,qr=null;
+
+function loadImg(src){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});}
+
+/* ---------- helpers ---------- */
+function path(d,fill,stroke,width){
+  const p=new Path2D(d);
+  if(fill){c.fillStyle=fill;c.fill(p);}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p);}
+}
+function text(t,x,y,size,color,{align='center',max=1000,weight=700}={}){
+  c.textAlign=align;c.textBaseline='alphabetic';c.fillStyle=color;
+  do{c.font=`${weight} ${size}px 'Hind Siliguri','Noto Sans Bengali',sans-serif`;size--;}
+  while(c.measureText(t).width>max&&size>12);
+  c.fillText(t,x,y);
+}
+function box(x,y,w,h,r,fill,stroke,lw=2){
+  c.beginPath();c.roundRect(x,y,w,h,r);
+  if(fill){c.fillStyle=fill;c.fill();}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+}
+function circle(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();}
+function sparkle(x,y,r,color){
+  path(`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`,color);
+}
+function burst(x,y,r){
+  c.strokeStyle=GOLD;c.lineWidth=2;
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*.35,y+Math.sin(a)*r*.35);c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.stroke();}
+}
+function drawLogo(x,y,r){
+  circle(x,y,r+7,ORANGE);circle(x,y,r+2,WHITE);
+  c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();
+  if(logo){const s=Math.max(2*r/logo.width,2*r/logo.height);c.drawImage(logo,x-logo.width*s/2,y-logo.height*s/2,logo.width*s,logo.height*s);}
+  c.restore();
+}
+function banglaDate(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dhaka',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date()).map(a=>[a.type,a.value]));
+  const bn=s=>s.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+  const m=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const w={Sun:'রবিবার',Mon:'সোমবার',Tue:'মঙ্গলবার',Wed:'বুধবার',Thu:'বৃহস্পতিবার',Fri:'শুক্রবার',Sat:'শনিবার'};
+  return `${bn(p.day)} ${m[p.month-1]}, ${bn(p.year)}, ${w[p.weekday]}`;
+}
+
+/* ---------- drawing ---------- */
+function background(){
+  c.fillStyle=WHITE;c.fillRect(0,0,1080,1440);
+  path('M0 0H1080V500C900 450 780 640 540 640S180 450 0 500Z',NAVY);
+  for(const flip of [1,-1]){
+    c.save();if(flip<0){c.translate(1080,0);c.scale(-1,1);}
+    path('M0 430C110 455 190 590 390 600C220 650 110 530 0 520Z',ORANGE);
+    path('M0 520C110 530 220 650 390 600C250 700 120 590 0 590Z',NAVY);
+    path('M0 430C110 455 190 590 390 600',null,WHITE,9);
+    path('M0 520C110 530 220 650 390 600',null,ORANGE2,6);
+    path('M0 300C90 300 170 370 270 500',null,'#fb923c66',3);
+    c.restore();
+  }
+  [[840,240,.5],[930,300,-.6],[190,300,.9],[150,850,-.4],[925,960,.7],[170,1090,.4],[900,1100,-.8]].forEach(([x,y,a],i)=>{
+    c.save();c.translate(x,y);c.rotate(a);path('M-22 0Q-10 -16 0 0T22 0',null,i%2?ORANGE2:GOLD,6);c.restore();
+  });
+  [[190,405,30],[875,370,18],[235,240,10],[205,930,22],[880,900,26],[830,1055,14],[250,1040,12]].forEach(s=>sparkle(...s,GOLD));
+  burst(150,970,48);burst(935,1040,58);
+}
+function header(){
+  drawLogo(107,132,60);
+  text('REAL VOICE',195,108,34,WHITE,{align:'left'});
+  text('NEWS',192,164,70,ORANGE,{align:'left'});
+  text('Committed to Revealing The Truth',194,194,20,WHITE,{align:'left',weight:500,max:330});
+  path('M625 102H1080V166H625L657 134Z',WHITE);
+  path('M625 174H1080',null,ORANGE,5);
+  text(banglaDate(),868,146,33,NAVY,{max:380});
+}
+const DOME='M270 665V375Q270 330 315 320C430 300 485 265 540 215C595 265 650 300 765 320Q810 330 810 375V665Z';
+function photoFrame(){
+  const p=new Path2D(DOME);
+  c.save();c.clip(p);
+  c.fillStyle='#eef2f8';c.fillRect(270,215,540,450);
+  if(photo){
+    const baseScale=Math.max(540/photo.width,450/photo.height);
+    const s=baseScale*+$('zoom').value;
+    const w=photo.width*s,h=photo.height*s;
+    const x=540-w/2+(+$('px').value);
+    const y=440-h/2+(+$('py').value);
+    c.drawImage(photo,x,y,w,h);
+  }else{
+    circle(540,405,70,'#9fb0c9');path('M410 665C410 450 670 450 670 665Z','#9fb0c9');
+    text('আপনার ছবি আপলোড করুন',540,610,32,NAVY);
+  }
+  c.restore();
+  c.lineJoin='round';
+  path(DOME,null,NAVY,30);path(DOME,null,WHITE,18);path(DOME,null,ORANGE,7);
+}
+function nameCard(){
+  c.shadowColor='#071c3b44';c.shadowBlur=20;c.shadowOffsetY=6;
+  box(225,650,630,132,14,WHITE);
+  c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+  box(233,658,614,116,10,null,ORANGE,3);
+  text($('name').value,540,700,39,NAVY,{max:590});
+  text($('role').value,540,734,26,NAVY,{max:590,weight:600});
+  text($('addr').value,540,766,23,NAVY,{max:595,weight:600});
+}
+function titles(){
+  path('M255 805H315V865H255L280 835Z',ORANGE);
+  path('M825 805H765V865H825L800 835Z',ORANGE);
+  path('M295 800Q540 778 785 800V856Q540 834 295 856Z',NAVY,WHITE,4);
+  text('হাঁটি হাঁটি পা পা করে দুই বছর',540,831,32,WHITE,{max:450});
+  const g=c.createLinearGradient(0,880,0,990);
+  g.addColorStop(0,'#e8c470');g.addColorStop(.55,'#d39a2e');g.addColorStop(1,'#a87416');
+  c.shadowColor='#071c3b55';c.shadowOffsetY=5;c.shadowBlur=4;
+  text('২য় বর্ষপূর্তি',540,972,118,g,{max:660});
+  c.shadowColor='transparent';c.shadowOffsetY=0;c.shadowBlur=0;
+  text('শুভেচ্ছা ও অভিনন্দন',540,1068,66,NAVY,{max:660});
+  text('সত্য প্রকাশে প্রতিশ্রুতিবদ্ধ',540,1136,48,NAVY,{max:700,weight:600});
+  path('M240 1154Q540 1172 840 1154',null,ORANGE,4);
+}
+function footer(){
+  box(24,1176,1032,176,20,'#f4f7fc',NAVY,3);
+  box(40,1188,124,124,8,WHITE,ORANGE,4);
+  if(qr)c.drawImage(qr,47,1195,110,110);
+  box(40,1316,124,30,6,NAVY);text('স্ক্যান করুন',102,1339,22,WHITE);
+  drawLogo(245,1238,48);
+  text('রিয়েল ভয়েস নিউজ',325,1229,54,NAVY,{align:'left',max:700});
+  text('ডকুমেন্টারি, পডকাস্ট, নিউজ প্রিন্ট ও টিভি ব্রডকাস্ট',325,1272,28,NAVY,{align:'left',max:715,weight:600});
+  path('M186 1293H1035',null,ORANGE,2);
+  text('রিয়েল ভয়েস নিউজ-এর ২য় বর্ষপূর্তিতে জানাই আন্তরিক শুভেচ্ছা ও শুভকামনা।',612,1332,28,NAVY,{max:850,weight:600});
+
+  c.fillStyle=NAVY;c.fillRect(0,1368,1080,72);
+  c.fillStyle=ORANGE;c.fillRect(0,1368,1080,5);
+  c.save();c.translate(40,1392);
+  path('M0 12H7V30H0ZM10 12L18 0Q25 0 22 11H31Q35 13 31 29Q30 30 27 30H10Z',WHITE);c.restore();
+  text('LIKE',82,1417,27,WHITE,{align:'left'});
+  text('|',172,1417,27,ORANGE);
+  path('M215 1393C245 1393 245 1420 215 1420L203 1424L206 1416C190 1407 196 1393 215 1393Z',null,WHITE,3);
+  text('COMMENT',242,1417,27,WHITE,{align:'left'});
+  text('|',418,1417,27,ORANGE);
+  path('M468 1396L444 1408L468 1420',null,WHITE,3);
+  [[468,1396],[444,1408],[468,1420]].forEach(([x,y])=>circle(x,y,6,WHITE));
+  text('SHARE',485,1417,27,WHITE,{align:'left'});
+  circle(795,1408,21,'#1877f2');text('f',799,1423,40,WHITE);
+  text('Real Voicenews',828,1418,30,WHITE,{align:'left',max:230});
+}
+function draw(){
+  background();header();photoFrame();nameCard();titles();footer();
+}
+
+/* ---------- events ---------- */
+function syncLabels(){
+  $('zoomVal').textContent=`${Math.round(+$('zoom').value*100)}%`;
+  $('pxVal').textContent=$('px').value;
+  $('pyVal').textContent=$('py').value;
+}
+['name','role','addr'].forEach(id=>$(id).addEventListener('input',draw));
+['zoom','px','py'].forEach(id=>$(id).addEventListener('input',()=>{syncLabels();draw();}));
+function reset(){$('zoom').value=1;$('px').value=0;$('py').value=0;syncLabels();draw();}
+$('reset').onclick=reset;
+$('photo').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);
+  const img=await loadImg(url);URL.revokeObjectURL(url);
+  if(!img){$('msg').textContent='ছবিটি খোলা যায়নি। JPG বা PNG ছবি দিন।';return;}
+  photo=img;$('msg').textContent='';reset();
+};
+$('save').onclick=()=>{
+  draw();
+  try{
+    cv.toBlob(b=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download='real-voice-2nd-anniversary.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    },'image/png');
+  }catch(err){
+    $('msg').textContent='ডাউনলোড হয়নি। ফাইলটি সরাসরি না খুলে সার্ভার (যেমন localhost) থেকে চালান।';
+  }
+};
+
+(async()=>{
+  syncLabels();
+  draw();
+  [logo,qr]=await Promise.all([loadImg('./LOGO.png'),loadImg('./QR.jpeg')]);
+  try{await Promise.all([500,600,700].map(w=>document.fonts.load(`${w} 40px 'Hind Siliguri'`,'বাংলা ABC')));}catch(e){}
+  draw();
+  setInterval(draw,60000);
+})();
+</script>
+</body>
+</html>
